@@ -2663,6 +2663,8 @@ function cliqueExtra(d){
   const k=d.x;
   if(k=='ps'){PS.sel=+d.i;return persTela()}
   if(k=='psfil'){PS.f=d.r;return persTela()}
+  if(k=='pslim'){PS.lim=+d.i;PS.sel=+d.i;return persTela()}
+  if(k=='psaba'&&d.k=='limitado'){PS.aba=d.k;PS.lim=null;return persTela()}
   if(k=='psaba'){PS.aba=d.k;if(d.k!='skins'){PS.aba='skins';return d.k=='emotes'?P.emotes():d.k=='festas'?P.festas():lojaTela()}return persTela()}
   if(k=='continua'){if(J)J.pausaM=false;$('#painel').hidden=true;return}
   if(k=='denovo'){const f=ultimoInicio;if(f){J=null;$('#painel').hidden=true;f()}else menu();return}
@@ -4341,17 +4343,24 @@ function lobbyFrente(s){
 let PS={aba:'skins',f:'Todas',sel:null};
 const RARS=['Todas','Natal','Comum','Incomum','Épica','Lendária','Exclusiva','Secreta','Limited','Parceria','Pelúcia'];
 const comoPegar=i=>{const v=CORES[i][2];return S.tem.includes(i)?'Já é sua':NATALINAS.includes(i)?'Só verificado':TB.turma.includes(i)?'Roleta Suprema ou código TURMABR':TB.ursos.includes(i)?'Roleta Pega Ursinhos':LIMITADAS.includes(i)?'Só com código':ADRIANS.includes(i)?'Código do Adrian 01':ehSecreta(i)?(S.selo?(SECRETA_COMPRA?v+' moedas':'Em breve'):'Só verificados'):SO_VIP.includes(i)?'Só verificados':v<0?(i==37?'Vença 20 partidas':i==47?'Indisponível':i>=62?'Só no Passe de Corrida':i>37?'Só no Passe Estelar':'Só no Passe'):DIRETAS.includes(i)?v+' moedas':'Sai na roleta '+raridade(i)[0]};
+/* v117: aba Limitado — os personagens originais; toca num deles e aparece a skin de Natal */
+function limitadoHtml(acao){
+  const nat=NATALINAS.filter(i=>CORES[i][6]=='natalde'),i=nat.includes(PS.lim)?PS.lim:null;
+  const carta=n=>{const b=CORES[n][7];return`<button class="ps-card${n==i?' sel':''}" data-x="pslim" data-i="${n}" style="--rc:#ff4d4d"><canvas data-mini="${b}" width="120" height="136"></canvas><small>🎄 Natal</small><b>${nomeSkin(b)}</b></button>`};
+  return`<div class="ps-prev">${i===null?'<div class="ps-nome" style="margin:auto">ESCOLHA UM<br>PERSONAGEM<small style="color:#ff8787">🎄 para ver a skin de Natal</small></div>'
+    :`<canvas data-big="${i}" width="300" height="340"></canvas><div class="ps-nome">${CORES[i][0].toUpperCase()}<small style="color:#ff4d4d">🎄 Natal</small></div>${acao}`}</div><div class="ps-lista"><div class="ps-grade">${nat.map(carta).join('')}</div></div>`;
+}
 function persTela(){
   if(PS.sel===null||!CORES[PS.sel])PS.sel=S.cor;
-  const aba=PS.aba,abas=[['skins','👕','Skins'],['emotes','😎','Emotes'],['golpes','⚡','Golpes'],['festas','🕺','Vitórias'],['rastros','✨','Rastros']];
+  const aba=PS.aba,abas=[['skins','👕','Skins'],['limitado','🎄','Limitado'],['emotes','😎','Emotes'],['golpes','⚡','Golpes'],['festas','🕺','Vitórias'],['rastros','✨','Rastros']];
   const sel=PS.sel,v=CORES[sel][2],r=raridade(sel);
   const lista=CORES.map((_,i)=>i).filter(i=>!REMOVIDAS.includes(i)&&(PS.f=='Todas'||raridade(i)[0]==PS.f));
   const carta=i=>{const rr=raridade(i);return`<button class="ps-card${i==sel?' sel':''}" data-x="ps" data-i="${i}" style="--rc:${rr[1]}"><canvas data-mini="${i}" width="120" height="136"></canvas><small>${S.cor==i?'USANDO':S.tem.includes(i)?'':rr[0]}</small><b>${nomeSkin(i)}</b></button>`};
   const acao=(S.cor==sel?'<button disabled>Usando</button>':S.tem.includes(sel)?`<button data-c="${sel}" style="background:#e5383b!important">Usar</button>`:(DIRETAS.includes(sel)||podeNatal(sel))?`<button data-c="${sel}" ${S.moedas<v?'disabled':''}>Comprar · ${v}</button>`:'<button disabled>🔒 '+comoPegar(sel)+'</button>')+(S.frag>=10&&v>=0&&!SO_VIP.includes(sel)&&!S.tem.includes(sel)?`<button data-frag="${sel}">Usar 10 fragmentos</button>`:'');
   abrir('',`<div class="pz-topo"><button class="pz-volta" data-f aria-label="Voltar">←</button><h1>Personalizar</h1><div class="chip" style="margin-left:auto">🪙 ${S.moedas}</div></div><div class="ps-corpo"><div class="ps-abas">${abas.map(([k,e,n])=>`<button data-x="psaba" data-k="${k}" class="${k==aba?'on':''}"><span>${e}</span>${n}</button>`).join('')}</div>`
-   +(aba=='skins'?`<div class="ps-prev"><canvas data-big="${sel}" width="300" height="340"></canvas><div class="ps-nome">${nomeSkin(sel).toUpperCase()}<small style="color:${r[1]}">${r[0]=='Secreta'?'✦ SECRETA ✦':r[0]=='Limited'?'✦ LIMITED ✦':r[0]}</small></div>${acao}</div><div class="ps-lista"><div class="ps-rar">${RARS.map(x=>`<button data-x="psfil" data-r="${x}" class="${x==PS.f?'on':''}">${x}</button>`).join('')}</div><div class="ps-grade">${lista.map(carta).join('')}</div></div>`:'<div class="ps-lista" id="ps-sub" style="align-items:stretch"></div>')+'</div>');
+   +(aba=='limitado'?limitadoHtml(acao):aba=='skins'?`<div class="ps-prev"><canvas data-big="${sel}" width="300" height="340"></canvas><div class="ps-nome">${nomeSkin(sel).toUpperCase()}<small style="color:${r[1]}">${r[0]=='Secreta'?'✦ SECRETA ✦':r[0]=='Limited'?'✦ LIMITED ✦':r[0]}</small></div>${acao}</div><div class="ps-lista"><div class="ps-rar">${RARS.map(x=>`<button data-x="psfil" data-r="${x}" class="${x==PS.f?'on':''}">${x}</button>`).join('')}</div><div class="ps-grade">${lista.map(carta).join('')}</div></div>`:'<div class="ps-lista" id="ps-sub" style="align-items:stretch"></div>')+'</div>');
   $('#caixa').classList.add('pfull');
-  if(aba!='skins'){const f={emotes:P.emotes,festas:P.festas,golpes:()=>lojaTela('golpes'),rastros:rastroTela}[aba];f();return}
+  if(aba!='skins'&&aba!='limitado'){const f={emotes:P.emotes,festas:P.festas,golpes:()=>lojaTela('golpes'),rastros:rastroTela}[aba];f();return}
   miniaturas();
 }
 /* ---- pausa e "Jogar de novo" em todos os modos ---- */
@@ -4496,7 +4505,7 @@ const ADMIN_ID='tombo-adm-d7ebfe52db14b3723a';
 const PUBS=[{"kty":"EC","crv":"P-256","x":"jAYGw-wgg8EBSWV8fsGyn8Mgc9Efk6cj4utZYtI-WO4","y":"KLvFe_BaVfZwhutc79zq6QzkKU_6WkfUEQzXx1xlhXM","ext":true,"key_ops":["verify"]},{"kty":"EC","crv":"P-256","x":"7IJHB0dPsGdt-uWHJxj88zPyhCQzIFsO4qWBVHUUqTM","y":"sOZ94untbICsBOWp88K927NOtys-efmcmENAFmSs5Qs","ext":true,"key_ops":["verify"]}];/* a 1ª é do painel antigo (v1); a 2ª é a do painel zip1 */
 /* ===== animações v91: moedas e troféus dão um pulinho quando o número muda ===== */
 (()=>{const t0=performance.now();for(const id of['moedas','trofeus']){const el=document.getElementById(id);if(!el)continue;let ant=el.textContent;new MutationObserver(()=>{if(el.textContent===ant)return;ant=el.textContent;if(performance.now()-t0<1500)return;el.classList.remove('a91-bump');void el.offsetWidth;el.classList.add('a91-bump')}).observe(el,{childList:true,characterData:true,subtree:true})}})();
-const VERSAO='v116';window.TOMBO_VERSAO=VERSAO;
+const VERSAO='v117';window.TOMBO_VERSAO=VERSAO;
 const KEY='tombo-ponte';
 let cfg={};
 try{cfg=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){cfg={}}
