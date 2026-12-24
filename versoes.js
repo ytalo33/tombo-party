@@ -1,5 +1,6 @@
 /* lista de versões do jogo: o painel (zip1) lê este arquivo para mostrar as novidades */
 window.TOMBO_VERSOES=[
+ {id:'v116',data:'2026-12-24',titulo:'Entrar com Google',notas:'No perfil dá para entrar com a conta Google e guardar o progresso.'},
  {id:'v115',data:'2026-12-23',titulo:'Gorro do Ygor consertado',notas:'O gorro de Natal do Ygor agora fica por cima do capuz.'},
  {id:'v114',data:'2026-12-23',titulo:'Skins de Natal',notas:'6 skins novas: Papai Noel, Guaxinim Surrupião, Ytalo_098, Ygor, Ykaro e Adrian 01 de gorro. A skin Jesus ficou mais leve.'},
  {id:'v113',data:'2026-12-23',titulo:'Música nova',notas:'Nova música de Natal no fundo do jogo.'},

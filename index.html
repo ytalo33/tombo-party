@@ -4496,7 +4496,7 @@ const ADMIN_ID='tombo-adm-d7ebfe52db14b3723a';
 const PUBS=[{"kty":"EC","crv":"P-256","x":"jAYGw-wgg8EBSWV8fsGyn8Mgc9Efk6cj4utZYtI-WO4","y":"KLvFe_BaVfZwhutc79zq6QzkKU_6WkfUEQzXx1xlhXM","ext":true,"key_ops":["verify"]},{"kty":"EC","crv":"P-256","x":"7IJHB0dPsGdt-uWHJxj88zPyhCQzIFsO4qWBVHUUqTM","y":"sOZ94untbICsBOWp88K927NOtys-efmcmENAFmSs5Qs","ext":true,"key_ops":["verify"]}];/* a 1ª é do painel antigo (v1); a 2ª é a do painel zip1 */
 /* ===== animações v91: moedas e troféus dão um pulinho quando o número muda ===== */
 (()=>{const t0=performance.now();for(const id of['moedas','trofeus']){const el=document.getElementById(id);if(!el)continue;let ant=el.textContent;new MutationObserver(()=>{if(el.textContent===ant)return;ant=el.textContent;if(performance.now()-t0<1500)return;el.classList.remove('a91-bump');void el.offsetWidth;el.classList.add('a91-bump')}).observe(el,{childList:true,characterData:true,subtree:true})}})();
-const VERSAO='v115';window.TOMBO_VERSAO=VERSAO;
+const VERSAO='v116';window.TOMBO_VERSAO=VERSAO;
 const KEY='tombo-ponte';
 let cfg={};
 try{cfg=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){cfg={}}
@@ -5346,6 +5346,121 @@ document.head.insertAdjacentHTML('beforeend','<style>#caixa .pf-head small,#caix
     for(const cv of document.querySelectorAll('#caixa canvas[data-fundo]')){const r=cv.getBoundingClientRect();if(r.bottom>0&&r.top<innerHeight&&FUNDOS[cv.dataset.fundo])pinta(cv,cv.dataset.fundo,t)}
   }
   requestAnimationFrame(quadro);
+})();
+</script>
+<script id="v116-google">
+/* ===== Entrar com Google: guarda o código de salvamento na pasta escondida do app no Google Drive da pessoa ===== */
+(()=>{
+  const ID='663626479621-g035uqlm4fl790edb5r23pj8lu2npq4e.apps.googleusercontent.com';
+  const ESCOPO='https://www.googleapis.com/auth/drive.appdata',ARQ='tombo-save.txt',CHAVE='tombo-gg';
+  const API='https://www.googleapis.com/drive/v3/files',ENVIO='https://www.googleapis.com/upload/drive/v3/files';
+  let cliente=null,token='',validade=0,arquivo=null,enviado='',ativo=false,ocupado=false,nuvem='',msg='';
+  const site=location.protocol==='https:';
+  const marca=()=>{try{return JSON.parse(localStorage.getItem(CHAVE)||'{}')}catch(e){return{}}};
+  const guardaMarca=()=>{try{localStorage.setItem(CHAVE,JSON.stringify({rev:arquivo.modifiedTime}))}catch(e){}};
+  const logado=()=>!!token&&Date.now()<validade;
+
+  function avisa(t){msg=t;const e=document.querySelector('#gg-msg');if(e)e.textContent=t;pintaBotao()}
+  function pintaBotao(){const b=document.querySelector('#gg-bt');if(!b)return;b.textContent=ocupado?'Aguarde…':logado()&&ativo?'☁️ Salvar agora':'Entrar com Google';b.disabled=ocupado||!site}
+
+  function carrega(){
+    if(!site||document.querySelector('#gg-gsi'))return;
+    const s=document.createElement('script');s.id='gg-gsi';s.src='https://accounts.google.com/gsi/client';s.async=true;
+    s.onerror=()=>s.remove();document.head.appendChild(s);
+  }
+  function entrar(){
+    if(!window.google||!google.accounts){carrega();return avisa('Carregando o Google… toque de novo em alguns segundos.')}
+    if(!cliente)cliente=google.accounts.oauth2.initTokenClient({client_id:ID,scope:ESCOPO,
+      callback:r=>{
+        if(!r||r.error)return avisa('Não deu para entrar. Tente de novo.');
+        if(!google.accounts.oauth2.hasGrantedAllScopes(r,ESCOPO))return avisa('Entre de novo e marque a permissão do Drive, senão não dá para salvar.');
+        token=r.access_token;validade=Date.now()+((+r.expires_in||3600)-60)*1000;sincroniza();
+      },
+      error_callback:()=>avisa('A janela do Google foi fechada.')});
+    cliente.requestAccessToken();
+  }
+  async function pede(url,op={}){
+    const r=await fetch(url,{...op,headers:{...(op.headers||{}),Authorization:'Bearer '+token}});
+    if(r.status===401){token='';ativo=false}
+    if(!r.ok)throw new Error(r.status);
+    return r;
+  }
+  const procura=async()=>(await(await pede(API+'?spaces=appDataFolder&orderBy=modifiedTime%20desc&fields=files(id,modifiedTime)&q='+encodeURIComponent(`name='${ARQ}'`))).json()).files?.[0]||null;
+
+  async function envia(){
+    const cod=gerarCodigo();
+    if(arquivo){
+      arquivo=await(await pede(`${ENVIO}/${arquivo.id}?uploadType=media&fields=id,modifiedTime`,{method:'PATCH',headers:{'Content-Type':'text/plain'},body:cod})).json();
+    }else{
+      const sep='tombo'+Date.now();
+      const corpo=`--${sep}\r\nContent-Type: application/json\r\n\r\n${JSON.stringify({name:ARQ,parents:['appDataFolder']})}\r\n--${sep}\r\nContent-Type: text/plain\r\n\r\n${cod}\r\n--${sep}--`;
+      arquivo=await(await pede(`${ENVIO}?uploadType=multipart&fields=id,modifiedTime`,{method:'POST',headers:{'Content-Type':'multipart/related; boundary='+sep},body:corpo})).json();
+    }
+    enviado=cod;guardaMarca();
+  }
+  const erro=e=>avisa(e.message==='401'?'A sessão acabou. Toque em Entrar com Google.':e.message==='403'?'O Google recusou (403). Falta ligar a Google Drive API no projeto.':'Sem conexão com o Google. Tente de novo.');
+
+  async function sincroniza(){
+    ocupado=true;ativo=false;avisa('Procurando sua conta…');
+    try{
+      arquivo=await procura();
+      if(arquivo){
+        nuvem=(await(await pede(`${API}/${arquivo.id}?alt=media`)).text()).trim();
+        /* a nuvem não mudou desde o último envio deste celular: o daqui é o mais novo */
+        if(nuvem!==gerarCodigo()&&marca().rev!==arquivo.modifiedTime){ocupado=false;return escolhe()}
+      }
+      await envia();ativo=true;ocupado=false;avisa('✅ Salvo na sua conta Google.');
+    }catch(e){ocupado=false;erro(e)}
+  }
+  function escolhe(){
+    let d;
+    try{d=JSON.parse(decodeURIComponent(escape(atob(normaConta(nuvem).slice(4)))))}catch(e){return avisa('O salvamento da nuvem está com defeito. Nada foi mudado.')}
+    const linha=(t,o)=>`<div class="item" style="flex-direction:column;align-items:flex-start"><span>${t}</span><b>${String(o.nome||'sem nome').replace(/[<>&"']/g,'').slice(0,12)} · 💎 ${Math.floor(+o.moedas||0)} · 🏆 ${Math.floor(+o.trofeus||0)}</b></div>`;
+    abrir('Qual progresso usar?',linha('☁️ Na conta Google',d)+linha('📱 Neste celular',S)
+      +'<div class="item"><small>O que você não escolher será substituído.</small></div>'
+      +'<button data-gg="nuvem" style="background:#ffc400;color:#0b0d12">Usar o da conta Google</button><button data-gg="aqui">Usar o deste celular</button><button data-f>Cancelar</button>');
+  }
+  async function escolheu(qual){
+    if(ocupado)return;ocupado=true;
+    try{
+      if(qual==='nuvem'){
+        const r=restaurar(nuvem);
+        if(!r.startsWith('Progresso')){ocupado=false;return abrir('Ops',`<div class="item">${r}</div><button data-f>Voltar</button>`)}
+      }
+      await envia();ativo=true;ocupado=false;msg='✅ Salvo na sua conta Google.';
+      abrir('Pronto!',`<div class="item">✅ Progresso salvo na sua conta Google.</div><button data-f>Voltar</button>`);
+    }catch(e){ocupado=false;erro(e);abrir('Ops',`<div class="item">${msg}</div><button data-f>Voltar</button>`)}
+  }
+  /* envio automático enquanto a sessão do Google vale (cerca de 1 hora) */
+  async function automatico(){
+    if(!ativo||ocupado||!logado()||gerarCodigo()===enviado)return;
+    ocupado=true;
+    try{
+      const agora=await procura();
+      if(agora&&arquivo&&agora.modifiedTime!==arquivo.modifiedTime){ativo=false;avisa('A conta mudou em outro celular. Toque em Entrar com Google para escolher.')}
+      else{arquivo=agora;await envia();avisa('✅ Salvo na sua conta Google.')}
+    }catch(e){erro(e)}
+    ocupado=false;pintaBotao();
+  }
+  setInterval(automatico,15000);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)automatico()});
+
+  document.addEventListener('click',ev=>{
+    const b=ev.target.closest&&ev.target.closest('[data-gg]');if(!b)return;
+    const k=b.dataset.gg;
+    if(k==='entrar'){if(logado()&&ativo){enviado='';automatico()}else entrar()}else escolheu(k);
+  });
+  /* põe o cartão no perfil, acima do código de salvamento */
+  function cartao(){
+    const alvo=document.querySelector('#caixa .pf-save');
+    if(!alvo||document.querySelector('#gg-card'))return;
+    carrega();
+    const fim=logado()?'':marca().rev?'Entre de novo para continuar salvando.':'Entre para guardar gemas, skins e troféus.';
+    alvo.insertAdjacentHTML('beforebegin',`<section class="pf-card" id="gg-card" style="--i:7"><h3>☁️ Conta Google</h3><button class="pf-b azul" id="gg-bt" data-gg="entrar" style="width:100%">Entrar com Google</button><small id="gg-msg" role="status" style="display:block;margin-top:8px"></small></section>`);
+    avisa(!site?'O login só funciona no jogo pelo endereço da internet (https).':msg||fim);
+  }
+  new MutationObserver(cartao).observe(document.querySelector('#caixa'),{childList:true,subtree:true});
+  carrega();
 })();
 </script>
 </body></html>
