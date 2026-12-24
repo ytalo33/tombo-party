@@ -1,5 +1,6 @@
 /* lista de versões do jogo: o painel (zip1) lê este arquivo para mostrar as novidades */
 window.TOMBO_VERSOES=[
+ {id:'v118',data:'2026-12-24',titulo:'John de gorro',notas:'John ganhou skin de Natal no Limitado. O 👕 mostra quais skins têm outra versão.'},
  {id:'v117',data:'2026-12-24',titulo:'Aba Limitado',notas:'Em Personalizar, a aba Limitado mostra os personagens e a skin de Natal de cada um.'},
  {id:'v116',data:'2026-12-24',titulo:'Entrar com Google',notas:'No perfil dá para entrar com a conta Google e guardar o progresso.'},
  {id:'v115',data:'2026-12-23',titulo:'Gorro do Ygor consertado',notas:'O gorro de Natal do Ygor agora fica por cima do capuz.'},

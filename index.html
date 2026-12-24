@@ -1078,10 +1078,11 @@ window.NATALINAS=[];
 (()=>{const add=c=>{window.NATALINAS.push(CORES.length);CORES.push(c)};
   add(['Papai Noel','#d62828',900,'#b71c1c','#f0c7a0','#f8f9fa','papainoel']);
   add(['Guaxinim Surrupião','#4b4f63',900,'#34384a','#9aa0b4','#2b2d3a','guaxinim']);
-  for(const n of['Ytalo_098','Ygor','Ykaro','Adrian 01']){const b=CORES.findIndex(c=>c[0]==n),c=CORES[b];add([n+' Natal',c[1],1500,c[3],c[4],c[5],'natalde',b])}})();
+  for(const n of['Ytalo_098','Ygor','Ykaro','Adrian 01','John']){const b=CORES.findIndex(c=>c[0]==n),c=CORES[b];add([n+' Natal',c[1],1500,c[3],c[4],c[5],'natalde',b])}})();
 const SECRETAS=[67,68,69],SECRETA_PRECO=1500,SECRETA_COMPRA=false;
 const ehSecreta=i=>SECRETAS.includes(i)||ADRIANS.includes(i),secretaOculta=i=>ehSecreta(i)&&!S.selo&&!S.tem.includes(i)&&!S.correio.includes('S'+i);
 const nomeSkin=i=>secretaOculta(i)?'???':CORES[i][0];
+const versaoDe=i=>NATALINAS.find(n=>CORES[n][6]=='natalde'&&CORES[n][7]===i);/* skin que tem versão no Limitado */
 const PARCEIRAS=[29,30,31];PARCEIRAS.push(...TB.turma);
 const EMOTES=[['😂','Risada',0],['👋','Tchau',0],['😎','Estiloso',60],['😡','Bravo',60],['🔥','Pegando fogo',120],['💀','Já era',120],['👑','Rei da pista',250],['❤️','Amei',80],['🤝','Dupla',-1],['🥳','Festa',-1],['🎅','Ho ho ho',-1],['🤣','Rolando de rir',-1],['😴','Que sono',-1],['🙌','Mandou bem',-1],['🎁','Presentão',-1]];
 const GOLPES=[['soco','Soco',40,'Derruba quem está perto',3],['rasteira','Rasteira',60,'Desliza e derruba quem está na frente',4],['coracao','Coração',80,'Protege de golpes e carros por 4 s',10]];
@@ -2663,6 +2664,7 @@ function cliqueExtra(d){
   const k=d.x;
   if(k=='ps'){PS.sel=+d.i;return persTela()}
   if(k=='psfil'){PS.f=d.r;return persTela()}
+  if(k=='psver'){PS.aba='limitado';PS.lim=+d.i;PS.sel=+d.i;return persTela()}
   if(k=='pslim'){PS.lim=+d.i;PS.sel=+d.i;return persTela()}
   if(k=='psaba'&&d.k=='limitado'){PS.aba=d.k;PS.lim=null;return persTela()}
   if(k=='psaba'){PS.aba=d.k;if(d.k!='skins'){PS.aba='skins';return d.k=='emotes'?P.emotes():d.k=='festas'?P.festas():lojaTela()}return persTela()}
@@ -4355,10 +4357,10 @@ function persTela(){
   const aba=PS.aba,abas=[['skins','👕','Skins'],['limitado','🎄','Limitado'],['emotes','😎','Emotes'],['golpes','⚡','Golpes'],['festas','🕺','Vitórias'],['rastros','✨','Rastros']];
   const sel=PS.sel,v=CORES[sel][2],r=raridade(sel);
   const lista=CORES.map((_,i)=>i).filter(i=>!REMOVIDAS.includes(i)&&(PS.f=='Todas'||raridade(i)[0]==PS.f));
-  const carta=i=>{const rr=raridade(i);return`<button class="ps-card${i==sel?' sel':''}" data-x="ps" data-i="${i}" style="--rc:${rr[1]}"><canvas data-mini="${i}" width="120" height="136"></canvas><small>${S.cor==i?'USANDO':S.tem.includes(i)?'':rr[0]}</small><b>${nomeSkin(i)}</b></button>`};
+  const carta=i=>{const rr=raridade(i);return`<button class="ps-card${i==sel?' sel':''}" data-x="ps" data-i="${i}" style="--rc:${rr[1]}"><canvas data-mini="${i}" width="120" height="136"></canvas><small>${S.cor==i?'USANDO':S.tem.includes(i)?'':rr[0]}</small><b>${nomeSkin(i)}</b>${versaoDe(i)!==undefined?'<span style="position:absolute;top:2px;right:3px;font-size:15px">👕</span>':''}</button>`};
   const acao=(S.cor==sel?'<button disabled>Usando</button>':S.tem.includes(sel)?`<button data-c="${sel}" style="background:#e5383b!important">Usar</button>`:(DIRETAS.includes(sel)||podeNatal(sel))?`<button data-c="${sel}" ${S.moedas<v?'disabled':''}>Comprar · ${v}</button>`:'<button disabled>🔒 '+comoPegar(sel)+'</button>')+(S.frag>=10&&v>=0&&!SO_VIP.includes(sel)&&!S.tem.includes(sel)?`<button data-frag="${sel}">Usar 10 fragmentos</button>`:'');
   abrir('',`<div class="pz-topo"><button class="pz-volta" data-f aria-label="Voltar">←</button><h1>Personalizar</h1><div class="chip" style="margin-left:auto">🪙 ${S.moedas}</div></div><div class="ps-corpo"><div class="ps-abas">${abas.map(([k,e,n])=>`<button data-x="psaba" data-k="${k}" class="${k==aba?'on':''}"><span>${e}</span>${n}</button>`).join('')}</div>`
-   +(aba=='limitado'?limitadoHtml(acao):aba=='skins'?`<div class="ps-prev"><canvas data-big="${sel}" width="300" height="340"></canvas><div class="ps-nome">${nomeSkin(sel).toUpperCase()}<small style="color:${r[1]}">${r[0]=='Secreta'?'✦ SECRETA ✦':r[0]=='Limited'?'✦ LIMITED ✦':r[0]}</small></div>${acao}</div><div class="ps-lista"><div class="ps-rar">${RARS.map(x=>`<button data-x="psfil" data-r="${x}" class="${x==PS.f?'on':''}">${x}</button>`).join('')}</div><div class="ps-grade">${lista.map(carta).join('')}</div></div>`:'<div class="ps-lista" id="ps-sub" style="align-items:stretch"></div>')+'</div>');
+   +(aba=='limitado'?limitadoHtml(acao):aba=='skins'?`<div class="ps-prev"><canvas data-big="${sel}" width="300" height="340"></canvas><div class="ps-nome">${nomeSkin(sel).toUpperCase()}<small style="color:${r[1]}">${r[0]=='Secreta'?'✦ SECRETA ✦':r[0]=='Limited'?'✦ LIMITED ✦':r[0]}</small></div>${versaoDe(sel)!==undefined?`<button data-x="psver" data-i="${versaoDe(sel)}">👕 Ver versão de Natal</button>`:''}${acao}</div><div class="ps-lista"><div class="ps-rar">${RARS.map(x=>`<button data-x="psfil" data-r="${x}" class="${x==PS.f?'on':''}">${x}</button>`).join('')}</div><div class="ps-grade">${lista.map(carta).join('')}</div></div>`:'<div class="ps-lista" id="ps-sub" style="align-items:stretch"></div>')+'</div>');
   $('#caixa').classList.add('pfull');
   if(aba!='skins'&&aba!='limitado'){const f={emotes:P.emotes,festas:P.festas,golpes:()=>lojaTela('golpes'),rastros:rastroTela}[aba];f();return}
   miniaturas();
@@ -4505,7 +4507,7 @@ const ADMIN_ID='tombo-adm-d7ebfe52db14b3723a';
 const PUBS=[{"kty":"EC","crv":"P-256","x":"jAYGw-wgg8EBSWV8fsGyn8Mgc9Efk6cj4utZYtI-WO4","y":"KLvFe_BaVfZwhutc79zq6QzkKU_6WkfUEQzXx1xlhXM","ext":true,"key_ops":["verify"]},{"kty":"EC","crv":"P-256","x":"7IJHB0dPsGdt-uWHJxj88zPyhCQzIFsO4qWBVHUUqTM","y":"sOZ94untbICsBOWp88K927NOtys-efmcmENAFmSs5Qs","ext":true,"key_ops":["verify"]}];/* a 1ª é do painel antigo (v1); a 2ª é a do painel zip1 */
 /* ===== animações v91: moedas e troféus dão um pulinho quando o número muda ===== */
 (()=>{const t0=performance.now();for(const id of['moedas','trofeus']){const el=document.getElementById(id);if(!el)continue;let ant=el.textContent;new MutationObserver(()=>{if(el.textContent===ant)return;ant=el.textContent;if(performance.now()-t0<1500)return;el.classList.remove('a91-bump');void el.offsetWidth;el.classList.add('a91-bump')}).observe(el,{childList:true,characterData:true,subtree:true})}})();
-const VERSAO='v117';window.TOMBO_VERSAO=VERSAO;
+const VERSAO='v118';window.TOMBO_VERSAO=VERSAO;
 const KEY='tombo-ponte';
 let cfg={};
 try{cfg=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){cfg={}}
