@@ -1,9 +1,9 @@
-/* Tombo Party – service worker (v129)
+/* Tombo Party – service worker (v135)
    Objetivo: o jogo abre mesmo se o site estiver fora do ar, se o link expirou
    ou se o servidor devolver uma página de erro (ex.: "ERRO INTERNO: Localização inválida").
    Regra: tenta a internet primeiro (assim as atualizações chegam). Se der erro, usa a cópia guardada no aparelho. */
 const CACHE='tombo-offline';
-const ARQUIVOS=['./','index.html','versoes.js','pagamento-config.js','manifest.webmanifest','icone-192.png','icone-512.png','fundo-lobby.jpg','musica.mp3'];
+const ARQUIVOS=['./','index.html','versoes.js','pagamento-config.js','manifest.webmanifest','icone-192.png','icone-512.png','fundo-lobby.jpg','musica-natal.mp3','musica.mp3'];
 
 self.addEventListener('install',e=>{
   e.waitUntil((async()=>{

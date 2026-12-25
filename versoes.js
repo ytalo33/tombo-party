@@ -1,5 +1,11 @@
 /* lista de versões do jogo: o painel (zip1) lê este arquivo para mostrar as novidades */
 window.TOMBO_VERSOES=[
+ {id:'v135',data:'2026-12-25',titulo:'Caixas surpresa',notas:'O dono pode soltar caixas na partida: algumas ajudam, outras atrapalham.'},
+ {id:'v134',data:'2026-12-25',titulo:'Música do lobby',notas:'O lobby voltou a ter música.'},
+ {id:'v133',data:'2026-12-25',titulo:'Música de Natal',notas:'Nova música durante as partidas.'},
+ {id:'v132',data:'2026-12-25',titulo:'Cenário novo da neve',notas:'A Guerra de Neve ganhou cenário novo, com quatro canhões no alto.'},
+ {id:'v131',data:'2026-12-25',titulo:'Som ao sair',notas:'A música da partida agora para quando você sai.'},
+ {id:'v130',data:'2026-12-25',titulo:'Guerra de Neve',notas:'Mapa novo com canhões de neve, voo e o Yeti. Entra no lugar do Gelo e Vidro.'},
  {id:'v129',data:'2026-12-25',titulo:'Show sem voz',notas:'No show do Papai Noel não tem mais voz robótica: as falas aparecem escritas, com mais tempo para ler.'},
  {id:'v128',data:'2026-12-25',titulo:'Instalar no celular',notas:'O botão Instalar agora ajuda em cada celular: abre o Chrome quando você está dentro de outro app e mostra o passo a passo no iPhone.'},
  {id:'v127',data:'2026-12-25',titulo:'Show do Papai Noel',notas:'O dono solta pelo painel o show do Papai Noel com presentes e os eventos na partida. Os rivais têm nome, skin e nível, e tem placar ao vivo e no final.'},
