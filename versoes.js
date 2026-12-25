@@ -1,5 +1,15 @@
 /* lista de versões do jogo: o painel (zip1) lê este arquivo para mostrar as novidades */
 window.TOMBO_VERSOES=[
+ {id:'v128',data:'2026-12-25',titulo:'Instalar no celular',notas:'O botão Instalar agora ajuda em cada celular: abre o Chrome quando você está dentro de outro app e mostra o passo a passo no iPhone.'},
+ {id:'v127',data:'2026-12-25',titulo:'Show do Papai Noel',notas:'O dono solta pelo painel o show do Papai Noel com presentes e os eventos na partida. Os rivais têm nome, skin e nível, e tem placar ao vivo e no final.'},
+ {id:'v126',data:'2026-12-25',titulo:'Pose de corrida',notas:'A turma fica parada em pose de corrida no carregamento.'},
+ {id:'v125',data:'2026-12-25',titulo:'Turma correndo',notas:'Os personagens agora correm na tela de carregamento.'},
+ {id:'v124',data:'2026-12-25',titulo:'Carregamento de Natal',notas:'Nova tela de carregamento.'},
+ {id:'v123',data:'2026-12-25',titulo:'Feliz Natal!',notas:'O menu agora tem o fundo Noite de Natal.'},
+ {id:'v122',data:'2026-12-24',titulo:'Mapas coloridos',notas:'As pistas e arenas ganharam cores e cenários novos.'},
+ {id:'v121',data:'2026-12-24',titulo:'Corpo novo',notas:'As skins de personagem ganharam o corpo 3D novo.'},
+ {id:'v120',data:'2026-12-24',titulo:'Nova skin secreta',notas:'Anjo Esmeralda: verde e com asas.'},
+ {id:'v119',data:'2026-12-24',titulo:'Corredor novo',notas:'O personagem inicial ganhou um visual 3D novo.'},
  {id:'v118',data:'2026-12-24',titulo:'John de gorro',notas:'John ganhou skin de Natal no Limitado. O 👕 mostra quais skins têm outra versão.'},
  {id:'v117',data:'2026-12-24',titulo:'Aba Limitado',notas:'Em Personalizar, a aba Limitado mostra os personagens e a skin de Natal de cada um.'},
  {id:'v116',data:'2026-12-24',titulo:'Entrar com Google',notas:'No perfil dá para entrar com a conta Google e guardar o progresso.'},

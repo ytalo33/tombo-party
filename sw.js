@@ -1,4 +1,4 @@
-/* Tombo Party – service worker (v118)
+/* Tombo Party – service worker (v128)
    Objetivo: o jogo abre mesmo se o site estiver fora do ar, se o link expirou
    ou se o servidor devolver uma página de erro (ex.: "ERRO INTERNO: Localização inválida").
    Regra: tenta a internet primeiro (assim as atualizações chegam). Se der erro, usa a cópia guardada no aparelho. */
