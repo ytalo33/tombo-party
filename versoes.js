@@ -1,5 +1,6 @@
 /* lista de versões do jogo: o painel (zip1) lê este arquivo para mostrar as novidades */
 window.TOMBO_VERSOES=[
+ {id:'v129',data:'2026-12-25',titulo:'Show sem voz',notas:'No show do Papai Noel não tem mais voz robótica: as falas aparecem escritas, com mais tempo para ler.'},
  {id:'v128',data:'2026-12-25',titulo:'Instalar no celular',notas:'O botão Instalar agora ajuda em cada celular: abre o Chrome quando você está dentro de outro app e mostra o passo a passo no iPhone.'},
  {id:'v127',data:'2026-12-25',titulo:'Show do Papai Noel',notas:'O dono solta pelo painel o show do Papai Noel com presentes e os eventos na partida. Os rivais têm nome, skin e nível, e tem placar ao vivo e no final.'},
  {id:'v126',data:'2026-12-25',titulo:'Pose de corrida',notas:'A turma fica parada em pose de corrida no carregamento.'},
